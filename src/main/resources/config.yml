@@ -1,0 +1,288 @@
+# ============================================================
+#  IcyIgnore - configuración
+# ============================================================
+# Los textos usan formato MiniMessage (colores y estilos entre < >):
+#   <red>texto</red>   <green>   <yellow>   <gray>   <white>   <bold>
+#   Colores hex: <#9B30FF>texto</#9B30FF>
+# Las palabras entre < > que NO son colores (como <player>, <time>
+# o <reason>) se reemplazan solas por el valor real. No las borres.
+# Después de editar, usa /icy reload (o reinicia el servidor).
+
+# Colores de /icy ayuda (formato #RRGGBB)
+colors:
+  celeste: "#55FFFF"
+  lime: "#7CFF3F"
+  purple-strong: "#9B30FF"
+  purple-light: "#CDA4FF"
+
+# Palabras sueltas que se usan dentro de los mensajes
+words:
+  forever: "para siempre"
+  no-reason: "sin motivo"
+  "yes": "sí"
+  "no": "no"
+  report-open: "abierto"
+  report-closed: "cerrado"
+
+# Avisos a los operadores (permiso icyignore.staff)
+staff-alerts:
+  enabled: true
+# Avisa cuando tantos jugadores bloquean a la misma persona (0 = desactivado)
+  block-threshold: 3
+
+# Cuentas que nunca se pueden bloquear ni mutear, y a las que no les afectan los filtros.
+# Pon sus UUID (con o sin guiones), uno por línea. Los operadores ya están protegidos siempre,
+# y quien tenga el permiso del bypass también.
+bypass:
+  uuids:
+    - "tu-uuid-aqui"   # opcional; los OP ya están exentos
+# Ejemplo:
+#  - "123e4567-e89b-12d3-a456-426614174000"   # mi cuenta
+
+# Filtro de palabras. Escríbelas en minúsculas, una por línea y sin espacios.
+# Las tildes se ignoran y las letras repetidas de más también:
+# idiota = ídiotaaa = 1d10t4. Pero si la palabra lleva letra doble, esa se respeta:
+# "perra" coincide con "perrra" y "p3rr4", pero NO con "pera".
+chat-filter:
+  enabled: true
+
+  # Palabras que NUNCA se tocan, aunque se parezcan a una prohibida.
+  # Se comparan tal cual (en minúsculas y con tildes): "cono" no deja pasar "coño".
+  whitelist:
+    - cono
+
+  # Niveles de severidad. Crea los que quieras y pon cada palabra donde corresponda.
+  #   action: block  = el mensaje no se envía
+  #   action: censor = la palabra se cambia por ****
+  #   action: allow  = no hace nada
+  # Si un mensaje tiene palabras de varios niveles, gana la acción más fuerte (block > censor).
+  # IMPORTANTE: entre los corchetes pon las palabras que consideres ofensivas en tu servidor.
+  levels:
+    leve:
+      action: allow
+      words: [ ]
+    media:
+      action: censor
+      words: [ ]
+    grave:
+      action: block
+      words: [ ]
+
+# Filtro anti-publicidad: links, dominios e IPs
+anti-ads:
+  enabled: true
+  # block = el mensaje no se envía | censor = el link se cambia por ****
+  action: block
+  check-ips: true
+  check-domains: true
+  # Terminaciones de dominio que se consideran. Agrega las que quieras, pero evita
+  # las que sean palabras comunes (es, do, in, me...) porque "eso.es" parecería un link.
+  tlds: [com, net, org, gg, io, xyz, club, online, site, fun, info, tk, ml, ga, cf, gq, bz, tv, cc, pro, store, app, dev, ly]
+  # Lo que SÍ se permite (dominio o dominio/ruta, sin http ni www).
+  # "youtube.com" permite todo YouTube; "discord.gg/tu-invitacion" permite solo esa invitación.
+  whitelist:
+    - youtube.com
+    - twitch.tv
+    # - discord.gg/tu-invitacion
+
+anti-spam:
+  enabled: true
+  # Tiempo mínimo entre un mensaje y otro (1000 = 1 segundo)
+  min-delay-ms: 1200
+  # No dejar repetir el mismo mensaje
+  block-repeated: true
+  repeat-window-seconds: 8
+  # Exceso de mayúsculas: el mensaje se pasa a minúsculas
+  caps:
+    enabled: true
+    min-letters: 8
+    max-percent: 70
+
+# Sanción automática: si alguien acumula infracciones del chat, se mutea solo.
+# Cada vez que reincide dentro de "memory-hours" el muteo sube al siguiente escalón.
+auto-sanction:
+  enabled: true
+  # Infracciones permitidas dentro de la ventana de tiempo antes de mutear
+  strikes: 3
+  window-seconds: 120
+  # Cuánto tiempo se recuerdan los muteos automáticos para subir el castigo
+  memory-hours: 24
+  # Minutos de cada escalón: 5 min, 15 min, 1 h, 24 h (el último se repite)
+  mute-minutes: [5, 15, 60, 1440]
+  reason: "Infracciones repetidas del chat"
+  by: "AutoMod"
+  # Qué cuenta como infracción
+  count:
+    blocked-word: true
+    advertising: true
+    repeated: true
+    too-fast: false
+
+# Plantillas de sanción: /mute Jugador <plantilla>  y  /warn Jugador <plantilla>
+# minutes: 0 = para siempre
+sanction-templates:
+  spam:
+    minutes: 15
+    reason: "Spam en el chat"
+  insultos:
+    minutes: 60
+    reason: "Insultos a otros jugadores"
+  toxicidad:
+    minutes: 1440
+    reason: "Comportamiento tóxico"
+  publicidad:
+    minutes: 1440
+    reason: "Publicidad de otros servidores"
+
+# Advertencias (/warn)
+warn:
+  # Al llegar a este número de advertencias activas, el jugador se mutea solo
+  max-active: 3
+  # Días que dura una advertencia (0 = no caducan)
+  expire-days: 30
+  mute-minutes: 60
+  mute-reason: "Acumuló demasiadas advertencias"
+
+# Historial (/history)
+history:
+  # Días que se guardan las sanciones y advertencias
+  keep-days: 90
+  # Líneas que se muestran
+  max-lines: 15
+
+# Sonido al mutear ("¡shhh!"). Se oye el jugador muteado y quien lo mutea.
+# Cada línea es: sonido;volumen;tono   (el tono va de 0.5 grave a 2.0 agudo)
+# Todos los sonidos de la lista suenan a la vez.
+mute-sound:
+  enabled: true
+  sounds:
+    - "entity.cat.hiss;1.0;1.8"
+    - "block.fire.extinguish;0.6;1.6"
+
+report:
+  # Segundos que debe esperar un jugador entre un reporte y otro
+  cooldown-seconds: 60
+  # Cuántos mensajes recientes del reportado se adjuntan al reporte (0 = desactivado)
+  context-messages: 8
+  # Los mensajes más viejos que esto se olvidan
+  context-max-age-minutes: 30
+  # Avisar al staff con reportes pendientes cuando entra al servidor
+  notify-on-join: true
+  # Días que se conservan los reportes ya cerrados
+  keep-closed-days: 14
+
+# Comandos privados que /ignore también bloquea (sin "/"; el prefijo tipo essentials: se ignora solo)
+blocking:
+  whisper-commands: [msg, tell, w, whisper, m, pm]
+  reply-commands: [r, reply]
+
+# Textos del comando de ayuda)
+help:
+  ignore-on: "Bloquea a un jugador: no verás su chat, /msg, /tell, /w ni /me. Tiempo opcional: 15, 30, 60 o siempre."
+  ignore-off: "Desbloquea a un jugador."
+  ignore-list: "Muestra a quién tienes bloqueado y cuánto tiempo le queda."
+  report: "Avisa al staff de un jugador. Ejemplo: /report Jugador insultos"
+  mute: "(Operadores) Mutea a un jugador para todos por un tiempo, y un motivo."
+  unmute: "(Operadores) Quita el muteo a un jugador."
+  mute-list: "(Operadores) Muestra a los muteados, con su motivo."
+  warn: "(Operadores) Advierte a un jugador. Con 3 advertencias activas se mutea solo."
+  unwarn: "(Operadores) Quita la última advertencia activa de un jugador."
+  history: "(Operadores) Muestra el historial de sanciones y reportes de un jugador."
+  reload: "(Operadores) Recarga esta configuración."
+  reports: "(Operadores) Lista los reportes pendientes y los gestiona con clics."
+  reports-view: "(Operadores) Muestra un reporte con los mensajes de contexto."
+  reports-close: "(Operadores) Cierra un reporte, o todos los de un jugador, con una nota opcional."
+  reports-history: "(Operadores) Muestra los reportes anteriores contra un jugador."
+  note: "Los operadores no se pueden bloquear ni mutear."
+
+# Mensajes del plugin (formato MiniMessage)
+messages:
+  general:
+    only-players: "<red>Este comando es solo para jugadores."
+    no-permission: "<red>No tienes permiso para usar este comando."
+    unknown-player: "<red>No hay ningún jugador llamado <player>."
+    invalid-duration: "<red>Tiempo no válido. Usa 15, 30, 60, siempre (o por ejemplo 2h, 1d)."
+    reloaded: "<green>Configuración recargada."
+  ignore:
+    usage: "<yellow>Uso de /ignore:<newline><gray>/ignore <white><jugador> <dark_gray>- <gray>bloquear para siempre<newline><gray>/ignore <white><jugador> on [tiempo] <dark_gray>- <gray>bloquear por un tiempo (30, 2h, 1d)<newline><gray>/ignore <white><jugador> off <dark_gray>- <gray>desbloquear<newline><gray>/ignore <white>list <dark_gray>- <gray>ver tus bloqueados"
+    blocked: "<green>Bloqueaste a <player> (<time>). Ya no verás sus mensajes."
+    updated: "<green>Actualizaste el bloqueo de <player> (<time>)."
+    unblocked: "<green>Desbloqueaste a <player>."
+    not-blocked: "<yellow>No tenías bloqueado a <player>."
+    self: "<red>No puedes bloquearte a ti mismo."
+    exempt: "<red>No puedes bloquear a ese jugador."
+    list-empty: "<yellow>No tienes a nadie bloqueado."
+    list-header: "<yellow>Tienes bloqueados (<count>):"
+    list-entry: "<gray> - <white><player> <gray>(<time>)"
+  mute:
+    usage: "<yellow>Uso: /mute <jugador> [tiempo] [motivo]  |  /mute list"
+    reports-closed: "<gray>Se cerraron <count> reporte(s) abiertos contra <player>."
+    unmute-usage: "<yellow>Uso: /unmute <jugador>"
+    muted: "<green><player> fue muteado (<time>). Motivo: <reason>"
+    updated: "<green>Actualizaste el muteo de <player> (<time>). Motivo: <reason>"
+    unmuted: "<green><player> ya puede escribir de nuevo."
+    not-muted: "<yellow><player> no está muteado."
+    exempt: "<red>No puedes mutear a ese jugador."
+    you-were-muted: "<red>Fuiste muteado por un operador (<time>). Motivo: <reason>"
+    you-were-unmuted: "<green>Un operador te quitó el muteo. Ya puedes escribir."
+    you-are-muted: "<red>Estás muteado (<time>). Motivo: <reason>. No puedes escribir en el chat."
+    cannot-write-sign: "<red>Estás muteado (<time>). Motivo: <reason>. No puedes escribir en carteles."
+    ended: "<green>Tu muteo terminó. Ya puedes escribir de nuevo."
+    list-empty: "<yellow>No hay nadie muteado."
+    list-header: "<yellow>Jugadores muteados (<count>):"
+    list-entry: "<gray> - <white><player> <gray>(<time>) - <reason> <dark_gray>[por <by>]"
+  staff:
+    muted: "<dark_gray>[<red>Staff<dark_gray>] <white><by> <gray>muteó a <white><player> <gray>(<time>). Motivo: <white><reason>"
+    unmuted: "<dark_gray>[<red>Staff<dark_gray>] <white><by> <gray>quitó el muteo a <white><player><gray>."
+    many-blocks: "<dark_gray>[<red>Staff<dark_gray>] <yellow><player> <gray>ya fue bloqueado por <yellow><count> <gray>jugadores."
+    auto-muted: "<dark_gray>[<red>Staff<dark_gray>] <yellow><player> <gray>fue muteado automáticamente (<time>). Motivo: <white><reason>"
+    warned: "<dark_gray>[<red>Staff<dark_gray>] <white><by> <gray>advirtió a <white><player> <gray>(<count>/<max>). Motivo: <white><reason>"
+  filter:
+    blocked-word: "<red>Tu mensaje contiene palabras no permitidas."
+    advertising: "<red>No se permite hacer publicidad (links, IPs o dominios)."
+    too-fast: "<red>Estás escribiendo muy rápido. Espera <seconds> s."
+    repeated: "<red>No repitas el mismo mensaje."
+  warn:
+    usage: "<yellow>Uso: /warn <jugador> [plantilla o motivo]"
+    unwarn-usage: "<yellow>Uso: /unwarn <jugador>"
+    exempt: "<red>No puedes advertir a ese jugador."
+    warned: "<green>Advertencia enviada a <player> (<count>/<max>). Motivo: <reason>"
+    you-were-warned: "<yellow>Recibiste una advertencia (<count>/<max>). Motivo: <reason>"
+    unwarned: "<green>Se quitó la última advertencia de <player>."
+    none-active: "<yellow><player> no tiene advertencias activas."
+    limit-reached: "<gray><player> llegó al límite de advertencias y fue muteado automáticamente."
+  history:
+    usage: "<yellow>Uso: /history <jugador>"
+    empty: "<yellow><player> no tiene sanciones ni reportes registrados."
+    header: "<yellow>Historial de <player> <gray>(últimos <count>):"
+    status: "<gray>Muteado: <white><mute> <dark_gray>| <gray>Advertencias: <white><warns>/<max> <dark_gray>| <gray>Reportes abiertos: <white><reports> <dark_gray>| <gray>Bloqueado por: <white><blocks>"
+    line-mute: "<dark_gray>[<date>] <red>MUTE <gray>por <white><by><gray>: <white><detail>"
+    line-unmute: "<dark_gray>[<date>] <green>UNMUTE <gray>por <white><by>"
+    line-automute: "<dark_gray>[<date>] <red>MUTE AUTO <gray>(<by>): <white><detail>"
+    line-warn: "<dark_gray>[<date>] <gold>WARN <gray>por <white><by><gray>: <white><detail>"
+    line-unwarn: "<dark_gray>[<date>] <green>WARN QUITADO <gray>por <white><by>"
+    line-report: "<dark_gray>[<date>] <yellow>REPORTE <gray>de <white><by> <gray>(<state>): <white><detail>"
+  report:
+    usage: "<yellow>Uso: /report <jugador> <motivo>"
+    self: "<red>No puedes reportarte a ti mismo."
+    cooldown: "<red>Espera <seconds> s antes de enviar otro reporte."
+    sent: "<green>Reporte enviado al staff. ¡Gracias!"
+    sent-offline: "<green>Reporte guardado. No hay staff conectado ahora, pero lo revisarán."
+    alert: "<dark_gray>[<gold>Reporte #<id><dark_gray>] <white><reporter> <gray>reportó a <white><player><gray>: <yellow><reason>"
+    alert-hover: "<gray>Clic para abrir el reporte"
+    context-title: "<yellow>Últimos mensajes de <player>:"
+    context-line: "<dark_gray>[<time>] <white><message>"
+    context-line-blocked: "<dark_gray>[<time>] <red><message> <dark_gray>(bloqueado)"
+  reports:
+    usage: "<yellow>Uso de /reports:<newline><gray>/reports <dark_gray>- <gray>ver los pendientes<newline><gray>/reports ver <white><id|jugador><newline><gray>/reports cerrar <white><id|jugador> [nota]<newline><gray>/reports historial <white><jugador>"
+    none: "<green>No hay reportes pendientes."
+    list-header: "<yellow>Reportes pendientes (<count>):"
+    not-found: "<red>No encontré reportes de <target>."
+    nothing-open: "<yellow>No hay reportes abiertos contra <player>."
+    closed-one: "<green>Reporte #<id> contra <player> cerrado."
+    already-closed: "<yellow>El reporte #<id> ya estaba cerrado."
+    closed-many: "<green>Cerraste <count> reporte(s) contra <player>."
+    auto-closed: "<gray>Se cerraron <count> reporte(s) pendientes contra <player>."
+    history-header: "<yellow>Historial de reportes de <player>:"
+    join-notice: "<dark_gray>[<red>Staff<dark_gray>] <yellow>Hay <count> reporte(s) pendiente(s). <gray>Clic aquí para verlos."
+    join-hover: "<gray>Abrir /reports"

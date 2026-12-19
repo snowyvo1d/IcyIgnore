@@ -1,0 +1,68 @@
+name: IcyIgnore
+version: '${version}'
+main: com.icyspicy.icyignore.IcyIgnore
+api-version: '1.21'
+author: icyspicy
+description: Permite ignorar a jugadores molestos y moderar el chat
+commands:
+  ignore:
+    description: Bloquea o desbloquea a un jugador
+    usage: /ignore <jugador> [on [tiempo]|off] | /ignore list
+    permission: icyignore.use
+  icy:
+    description: Ayuda de los plugins de Icyspicy
+    usage: /icy ayuda
+    permission: icyignore.use
+  report:
+    description: Avisa al staff de un jugador
+    usage: /report <jugador> <motivo>
+    permission: icyignore.report
+  reports:
+    description: Gestiona los reportes
+    usage: /reports [ver|cerrar|historial]
+    permission: icyignore.staff
+    permission-message: No tienes permiso para usar este comando.
+  mute:
+    description: Mutea a un jugador para todos
+    usage: /mute <jugador> [plantilla|tiempo] [motivo] | /mute list
+    permission: icyignore.mute
+    permission-message: No tienes permiso para usar este comando.
+  unmute:
+    description: Quita el muteo a un jugador
+    usage: /unmute <jugador>
+    permission: icyignore.mute
+    permission-message: No tienes permiso para usar este comando.
+  warn:
+    description: Advierte a un jugador
+    usage: /warn <jugador> [plantilla|motivo]
+    permission: icyignore.mute
+    permission-message: No tienes permiso para usar este comando.
+  unwarn:
+    description: Quita la última advertencia activa de un jugador
+    usage: /unwarn <jugador>
+    permission: icyignore.mute
+    permission-message: No tienes permiso para usar este comando.
+  history:
+    description: Muestra el historial de sanciones de un jugador
+    usage: /history <jugador>
+    permission: icyignore.staff
+    permission-message: No tienes permiso para usar este comando.
+permissions:
+  icyignore.use:
+    description: Permite usar /ignore y /icy
+    default: true
+  icyignore.report:
+    description: Permite usar /report
+    default: true
+  icyignore.bypass:
+    description: Quien lo tenga no puede ser bloqueado ni muteado, y no le afectan los filtros
+    default: false
+  icyignore.mute:
+    description: Permite usar /mute, /unmute, /warn y /unwarn
+    default: op
+  icyignore.staff:
+    description: Recibe los avisos y puede usar /reports y /history
+    default: op
+  icyignore.admin:
+    description: Permite usar /icy reload
+    default: op

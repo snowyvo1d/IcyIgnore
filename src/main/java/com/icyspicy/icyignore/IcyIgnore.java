@@ -19,6 +19,7 @@ public final class IcyIgnore extends JavaPlugin {
     private Messages messages;
     private AutoSanction autoSanction;
     private ChatFilter chatFilter;
+    private ChatListener chatListener;
     private ChatHistory chatHistory;
 
     @Override
@@ -46,7 +47,8 @@ public final class IcyIgnore extends JavaPlugin {
         HistoryCommand historyCommand = new HistoryCommand(messages, history, mutes, warns, reportStore, ignores);
 
         PluginManager pluginManager = getServer().getPluginManager();
-        pluginManager.registerEvents(new ChatListener(ignores, mutes, messages, chatFilter), this);
+        chatListener = new ChatListener(ignores, mutes, messages, chatFilter);
+        pluginManager.registerEvents(chatListener, this);
         pluginManager.registerEvents(chatFilter, this);
         pluginManager.registerEvents(chatHistory, this);
         pluginManager.registerEvents(new ContentGuard(mutes, messages, chatFilter), this);
@@ -92,6 +94,7 @@ public final class IcyIgnore extends JavaPlugin {
         messages.reload();
         Exemptions.load(messages.config());
         chatFilter.reload();
+        chatListener.reload();
     }
 
     private void cleanExpired() {

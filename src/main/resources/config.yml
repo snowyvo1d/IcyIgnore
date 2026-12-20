@@ -27,17 +27,16 @@ words:
 # Avisos a los operadores (permiso icyignore.staff)
 staff-alerts:
   enabled: true
-# Avisa cuando tantos jugadores bloquean a la misma persona (0 = desactivado)
+  # Avisa cuando tantos jugadores bloquean a la misma persona (0 = desactivado)
   block-threshold: 3
 
 # Cuentas que nunca se pueden bloquear ni mutear, y a las que no les afectan los filtros.
 # Pon sus UUID (con o sin guiones), uno por línea. Los operadores ya están protegidos siempre,
-# y quien tenga el permiso del bypass también.
+# y quien tenga el permiso icyignore.bypass también.
 bypass:
-  uuids:
-    - "tu-uuid-aqui"   # opcional; los OP ya están exentos
-# Ejemplo:
-#  - "123e4567-e89b-12d3-a456-426614174000"   # mi cuenta
+  uuids: []
+  # Ejemplo:
+  #  - "123e4567-e89b-12d3-a456-426614174000"   # mi cuenta
 
 # Filtro de palabras. Escríbelas en minúsculas, una por línea y sin espacios.
 # Las tildes se ignoran y las letras repetidas de más también:
@@ -176,13 +175,14 @@ blocking:
   whisper-commands: [msg, tell, w, whisper, m, pm]
   reply-commands: [r, reply]
 
-# Textos del comando de ayuda)
+# Textos del comando de ayuda (texto normal, sin formato; el color sale de "colors")
 help:
   ignore-on: "Bloquea a un jugador: no verás su chat, /msg, /tell, /w ni /me. Tiempo opcional: 15, 30, 60 o siempre."
   ignore-off: "Desbloquea a un jugador."
   ignore-list: "Muestra a quién tienes bloqueado y cuánto tiempo le queda."
   report: "Avisa al staff de un jugador. Ejemplo: /report Jugador insultos"
-  mute: "(Operadores) Mutea a un jugador para todos por un tiempo, y un motivo."
+  help: "Muestra esta ayuda."
+  mute: "(Operadores) Mutea a un jugador para todos. Acepta una plantilla (spam, insultos...) o un tiempo, y un motivo."
   unmute: "(Operadores) Quita el muteo a un jugador."
   mute-list: "(Operadores) Muestra a los muteados, con su motivo."
   warn: "(Operadores) Advierte a un jugador. Con 3 advertencias activas se mutea solo."
@@ -215,7 +215,7 @@ messages:
     list-header: "<yellow>Tienes bloqueados (<count>):"
     list-entry: "<gray> - <white><player> <gray>(<time>)"
   mute:
-    usage: "<yellow>Uso: /mute <jugador> [tiempo] [motivo]  |  /mute list"
+    usage: "<yellow>Uso: /mute <jugador> [plantilla o tiempo] [motivo]  |  /mute list"
     reports-closed: "<gray>Se cerraron <count> reporte(s) abiertos contra <player>."
     unmute-usage: "<yellow>Uso: /unmute <jugador>"
     muted: "<green><player> fue muteado (<time>). Motivo: <reason>"
@@ -282,7 +282,6 @@ messages:
     closed-one: "<green>Reporte #<id> contra <player> cerrado."
     already-closed: "<yellow>El reporte #<id> ya estaba cerrado."
     closed-many: "<green>Cerraste <count> reporte(s) contra <player>."
-    auto-closed: "<gray>Se cerraron <count> reporte(s) pendientes contra <player>."
     history-header: "<yellow>Historial de reportes de <player>:"
     join-notice: "<dark_gray>[<red>Staff<dark_gray>] <yellow>Hay <count> reporte(s) pendiente(s). <gray>Clic aquí para verlos."
     join-hover: "<gray>Abrir /reports"

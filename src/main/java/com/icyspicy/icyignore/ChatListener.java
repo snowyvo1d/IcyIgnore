@@ -13,9 +13,11 @@ import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scoreboard.Team;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -23,6 +25,10 @@ public final class ChatListener implements Listener {
 
     private static final List<String> DEFAULT_WHISPER = List.of("msg", "tell", "w", "whisper", "m", "pm");
     private static final List<String> DEFAULT_REPLY = List.of("r", "reply");
+
+    // Comandos de mensajes, leídos del config una sola vez (se vuelven a leer con /icy reload)
+    private volatile Set<String> whisperCommands = Set.copyOf(DEFAULT_WHISPER);
+    private volatile Set<String> replyCommands = Set.copyOf(DEFAULT_REPLY);
 
     private final IgnoreManager ignores;
     private final MuteManager mutes;
@@ -37,6 +43,22 @@ public final class ChatListener implements Listener {
         this.mutes = mutes;
         this.messages = messages;
         this.filter = filter;
+        reload();
+    }
+
+    /** Lee del config la lista de comandos de mensajes privados (al encender y con /icy reload). */
+    public void reload() {
+        whisperCommands = readCommands("blocking.whisper-commands", DEFAULT_WHISPER);
+        replyCommands = readCommands("blocking.reply-commands", DEFAULT_REPLY);
+    }
+
+    private Set<String> readCommands(String path, List<String> defaults) {
+        List<String> configured = messages.config().getStringList(path);
+        Set<String> result = new HashSet<>();
+        for (String entry : configured.isEmpty() ? defaults : configured) {
+            result.add(entry.trim().toLowerCase(Locale.ROOT));
+        }
+        return Set.copyOf(result);
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
@@ -81,8 +103,8 @@ public final class ChatListener implements Listener {
             label = label.substring(colon + 1);
         }
 
-        boolean whisper = isConfigured("blocking.whisper-commands", DEFAULT_WHISPER, label);
-        boolean reply = isConfigured("blocking.reply-commands", DEFAULT_REPLY, label);
+        boolean whisper = whisperCommands.contains(label);
+        boolean reply = replyCommands.contains(label);
         boolean emote = label.equals("me");
         boolean team = label.equals("teammsg") || label.equals("tm");
         if (!(whisper || reply || emote || team)) {
@@ -129,17 +151,6 @@ public final class ChatListener implements Listener {
         } else {
             handleTeam(event, parts);
         }
-    }
-
-    private boolean isConfigured(String path, List<String> defaults, String label) {
-        List<String> configured = messages.config().getStringList(path);
-        List<String> list = configured.isEmpty() ? defaults : configured;
-        for (String entry : list) {
-            if (entry.equalsIgnoreCase(label)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private Component mutedNotice(MuteManager.Mute mute) {
